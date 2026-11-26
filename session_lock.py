@@ -165,8 +165,8 @@ def auto_lock(min_idle):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--auto", action="store_true", help="lock if idle outside work hours")
-    parser.add_argument("--idle", type=int, default=int(os.environ.get("SCR_SAVER_AUTOLOCK_IDLE", 600)),
-                        help="minimum idle seconds for --auto (default 600)")
+    parser.add_argument("--idle", type=int, default=int(os.environ.get("SCR_SAVER_AUTOLOCK_IDLE", 180)),
+                        help="minimum idle seconds for --auto (default 180)")
     args = parser.parse_args()
     setup_logging("lock.log")
     if args.auto:

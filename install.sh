@@ -66,10 +66,10 @@ Type=oneshot
 ExecStart=/usr/bin/python3 "{lock}" --auto
 ''')
 (unit_dir / 'screensaver-lock.timer').write_text('''[Unit]
-Description=scr-saver: check every 5 minutes whether to lock the desk
+Description=scr-saver: check every minute whether to lock the desk
 
 [Timer]
-OnCalendar=*:0/5
+OnCalendar=*:0/1
 AccuracySec=30s
 
 [Install]
