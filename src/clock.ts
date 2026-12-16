@@ -36,13 +36,18 @@ export {};
       setText(dateTextEl, `${year}. ${month}. ${date}`);
       setText(dayBadgeEl, `${daysKo[now.getDay()]} / ${daysEn[now.getDay()]}`);
 
-      // 프로그레스 바 (초 단위): one paint per second. A 1s linear transition
-      // repainted every frame, and this view paints in software.
-      progressBarEl.style.transform = `scaleX(${s / 59})`;
+    }
+
+    // 프로그레스 바 (초 단위): 10 paints a second look smooth on a thin bar;
+    // a CSS transition repainted every frame, and this view paints in software.
+    function updateBar() {
+      const now = new Date();
+      progressBarEl.style.transform = `scaleX(${(now.getSeconds() + now.getMilliseconds() / 1000) / 60})`;
     }
 
     // Night black hides everything; skip the work until it is visible again.
-    setInterval(() => {
-      if (!document.documentElement.classList.contains('night-black')) updateTime();
-    }, 1000);
+    const visible = () => !document.documentElement.classList.contains('night-black');
+    setInterval(() => { if (visible()) updateTime(); }, 1000);
+    setInterval(() => { if (visible()) updateBar(); }, 100);
     updateTime();
+    updateBar();

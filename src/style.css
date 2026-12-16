@@ -99,7 +99,7 @@ html.night-black dialog::backdrop { background: #000; }
   grid-column: 2; grid-row: 1; width: 44px; height: 100%; border: 1px solid #ffffff12; border-radius: 5px; overflow: hidden;
   background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), #ffffff20 calc(25% - 1px), #ffffff20 25%), #ffffff10;
 }
-.resource-fill { height: 100%; width: 100%; background: var(--severity); transform: scaleY(var(--usage, 0)); transform-origin: bottom; transition: transform .3s ease; }
+.resource-fill { height: 100%; width: 100%; background: var(--severity); transform: scaleY(var(--usage, 0)); transform-origin: bottom; transition: transform 1s steps(12); }
 .resource-status { min-height: 1em; color: #98a5b7; font-size: 0.7rem; margin-top: 10px; }
 .guide-hint { position: fixed; bottom: 16px; left: 0; width: 100%; text-align: center; font-size: 0.6rem; letter-spacing: 0.08em; color: #566276; }
 @media (max-width: 1100px) {
