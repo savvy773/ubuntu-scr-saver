@@ -21,6 +21,12 @@ const thresholds: Record<ResourceName, [number, number]> = {
 
   async function updateResources() {
     if (updating) { refreshRequested = true; return; }
+    if (document.documentElement.classList.contains('night-black')) {
+      // Hidden at night: skip the fetch, but look again soon so waking shows fresh numbers.
+      clearTimeout(timer);
+      timer = setTimeout(updateResources, 1000);
+      return;
+    }
     clearTimeout(timer);
     updating = true;
     try {

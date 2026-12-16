@@ -10,8 +10,6 @@ export {};
     const dayBadgeEl = document.getElementById('dayBadge')!;
     const progressBarEl = document.getElementById('progressBar')!;
 
-    let lastProgress = 0;
-
     function setText(element: HTMLElement, text: string) {
       if (element.textContent !== text) element.textContent = text;
     }
@@ -21,7 +19,6 @@ export {};
       let h = now.getHours();
       const m = String(now.getMinutes()).padStart(2, '0');
       const s = now.getSeconds();
-      const ms = now.getMilliseconds();
 
       const isPm = h >= 12;
       const ampm = isPm ? 'PM' : 'AM';
@@ -39,20 +36,13 @@ export {};
       setText(dateTextEl, `${year}. ${month}. ${date}`);
       setText(dayBadgeEl, `${daysKo[now.getDay()]} / ${daysEn[now.getDay()]}`);
 
-      // 프로그레스 바 (초 단위)
-      // transform stays on the compositor; width would relayout every second.
-      const progress = (s + ms / 1000) / 60;
-      // At the minute wrap, jump to the start instead of animating backwards.
-      if (progress < lastProgress) {
-        progressBarEl.style.transition = 'none';
-        progressBarEl.style.transform = `scaleX(${progress})`;
-        void progressBarEl.offsetWidth;
-        progressBarEl.style.transition = '';
-      } else {
-        progressBarEl.style.transform = `scaleX(${progress})`;
-      }
-      lastProgress = progress;
+      // 프로그레스 바 (초 단위): one paint per second. A 1s linear transition
+      // repainted every frame, and this view paints in software.
+      progressBarEl.style.transform = `scaleX(${s / 59})`;
     }
 
-    setInterval(updateTime, 1000);
+    // Night black hides everything; skip the work until it is visible again.
+    setInterval(() => {
+      if (!document.documentElement.classList.contains('night-black')) updateTime();
+    }, 1000);
     updateTime();
