@@ -62,7 +62,6 @@ const thresholds: Record<ResourceName, [number, number]> = {
         const usage = String(Math.max(0, Math.min(100, resource.percent)) / 100);
         if (card.style.getPropertyValue('--usage') !== usage) card.style.setProperty('--usage', usage);
         setText(levelEl, { normal: 'NORMAL', warning: 'WATCH', high: 'HIGH' }[level]);
-        card.title = `주의 ${warning}% · 높음 ${high}%`;
         setText(valueEl, `${resource.percent.toFixed(1)}%`);
         if (name !== 'cpu') {
           const detail = document.getElementById(`${name}Detail`)!;
@@ -70,7 +69,6 @@ const thresholds: Record<ResourceName, [number, number]> = {
           setText(document.getElementById(`${name}Used`)!, `${gib(resource.used)} GiB`);
           setText(document.getElementById(`${name}Remaining`)!,
             resource.remaining === undefined ? '—' : `${gib(resource.remaining)} GiB`);
-          detail.title = `전체 ${gib(resource.total)} GiB`;
         }
       }
       setText(statusEl, '');

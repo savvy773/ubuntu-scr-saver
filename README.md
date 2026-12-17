@@ -67,7 +67,6 @@ After moving an installed folder, run `./install.sh` again to update paths.
 - Used and remaining capacity in GiB, on separate colored rows below each percentage.
 - Used capacity is warm peach; remaining capacity is sky blue, with larger numerals.
 - RAM remaining uses MemAvailable; disk remaining uses actual available space from the filesystem.
-- Total capacity is available in the capacity tooltip.
 - One wide, high-contrast vertical usage gauge per resource, with quarter-scale marks.
 - Readings update smoothly without clearing the previous values. Fixed readout
   columns, tabular digits, and fixed status badges prevent layout shifts when
@@ -95,7 +94,7 @@ The active compact library is `src/compact-quote-library.ts`; the earlier long
 reflections remain in `src/quote-library.ts` for later use. The quote sequence
 and rotation deadline persist across launches. Reflections
 use balanced word-boundary breaks and adaptive sizing to stay on two lines; very narrow displays truncate overflow
-with an ellipsis and retain the full passage in the tooltip.
+with an ellipsis.
 
 Resource readings work locally. Google Fonts load when available; system fonts
 provide an offline fallback.

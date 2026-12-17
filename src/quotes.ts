@@ -92,7 +92,6 @@ function renderQuote(element: HTMLElement, text: string, verbs: string) {
     }
     offset += token.length;
   }
-  element.title = text;
   element.replaceChildren(fragment);
   // Fit before the next paint so a new quote never shows one frame at the wrong size.
   fitQuote(element);
