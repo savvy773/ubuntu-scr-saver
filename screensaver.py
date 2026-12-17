@@ -27,6 +27,7 @@ WEB_DIR = BASE_DIR / "dist"
 PROFILE_DIR = Path("/tmp/screensaver-chrome-profile")
 PID_FILE = Path("/tmp/screensaver-active.pid")
 SERVER_URL = "http://127.0.0.1:8767"
+open_now = threading.Event()  # SIGUSR1 to the daemon (launch.sh) opens the screen
 
 
 class ResourceMonitor:
@@ -279,6 +280,7 @@ def run_idle_daemon(idle_limit_sec=1800, check_interval_sec=5, max_interval_sec=
     print(f"[Daemon] Screensaver idle monitor started (Threshold: {idle_limit_sec}s / {idle_limit_sec//60} mins)...")
     idle_limit_ms = idle_limit_sec * 1000
 
+    requested = False
     while True:
         wait_sec = check_interval_sec
         try:
@@ -286,15 +288,17 @@ def run_idle_daemon(idle_limit_sec=1800, check_interval_sec=5, max_interval_sec=
                 idle_ms = get_gnome_idletime_ms()
                 # Behind the lock screen the dashboard is invisible, and unlocking
                 # would reveal it only for its key exit to lock the desk again.
-                if idle_ms >= idle_limit_ms and not is_locked():
-                    print(f"[Daemon] Idle reached ({idle_ms // 1000}s). Activating screensaver...")
+                if requested or (idle_ms >= idle_limit_ms and not is_locked()):
+                    print(f"[Daemon] {'Requested' if requested else 'Idle reached'} ({idle_ms // 1000}s). Activating screensaver...")
                     launch_screensaver()
+                    open_now.clear()  # Clicks while it was open must not reopen it.
                 else:
                     # The limit cannot be reached sooner than this, and a locked
                     # desk must be used (idle resets) before it can open.
                     left_sec = (idle_limit_ms - idle_ms) / 1000
                     wait_sec = min(max(left_sec, check_interval_sec), max_interval_sec) if left_sec > 0 else max_interval_sec
-            time.sleep(wait_sec)
+            requested = open_now.wait(wait_sec)
+            open_now.clear()
         except KeyboardInterrupt:
             print("[Daemon] Stopped.")
             break
@@ -316,6 +320,8 @@ def main():
 
     args = parser.parse_args()
 
+    if args.daemon:
+        signal.signal(signal.SIGUSR1, lambda *_: open_now.set())
     start_resource_server(allow_reuse=not args.daemon)
 
     if args.daemon:

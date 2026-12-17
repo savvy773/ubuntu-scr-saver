@@ -165,6 +165,6 @@ interval. Restart the service when changing the Python backend.
 - `maintenance.py`: Scoped cache previews and manual cleanup.
 - `src/maintenance.ts`: Cache dialog and confirmation flow.
 - `install.sh`: Builds and installs the desktop shortcut and service.
-- `launch.sh`: Starts the resource service before opening the screensaver.
+- `launch.sh`: Starts the resource service and signals it (`SIGUSR1`) to open the screensaver.
 - `assets/`: Desktop icon.
 - `dist/`, `node_modules/`, and local backups are excluded from Git.

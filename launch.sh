@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 export DISPLAY="${DISPLAY:-:0}"
 export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
@@ -22,4 +21,5 @@ for attempt in range(100):
 else:
     raise SystemExit('scr-saver resource service did not start')
 PY
-exec /usr/bin/python3 "$project_dir/screensaver.py" --now
+# The service opens the window itself: no second launcher process, and its limits apply.
+exec systemctl --user kill --kill-whom=main --signal=USR1 screensaver.service
