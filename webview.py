@@ -16,9 +16,6 @@ import session_lock
 # Native Wayland repaints cost ~10% CPU here; XWayland measured 0.7% (same as Chrome).
 if os.environ.get("DISPLAY"):
     os.environ.setdefault("GDK_BACKEND", "x11")
-# The view paints in software, so GPU buffers would only hold memory (about 30 MB).
-os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
-os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "1")
 
 try:
     import gi
