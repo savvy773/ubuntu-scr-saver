@@ -38,16 +38,20 @@ export {};
 
     }
 
-    // 프로그레스 바 (초 단위): 10 paints a second look smooth on a thin bar;
-    // a CSS transition repainted every frame, and this view paints in software.
+    // 프로그레스 바 (초 단위): at most 220px a minute, so 4 paints a second move it
+    // under 1px each; more only cost CPU, as this view paints in software.
     function updateBar() {
       const now = new Date();
       progressBarEl.style.transform = `scaleX(${(now.getSeconds() + now.getMilliseconds() / 1000) / 60})`;
     }
 
     // Night black hides everything; skip the work until it is visible again.
-    const visible = () => !document.documentElement.classList.contains('night-black');
-    setInterval(() => { if (visible()) updateTime(); }, 1000);
-    setInterval(() => { if (visible()) updateBar(); }, 100);
-    updateTime();
-    updateBar();
+    // Ticks align to the clock, so the digits and the bar share one paint.
+    function tick() {
+      if (!document.documentElement.classList.contains('night-black')) {
+        updateTime();
+        updateBar();
+      }
+      setTimeout(tick, 250 - Date.now() % 250);
+    }
+    tick();

@@ -271,7 +271,7 @@ def get_gnome_idletime_ms():
     except Exception as e:
         return 0
 
-def run_idle_daemon(idle_limit_sec=1800, check_interval_sec=5):
+def run_idle_daemon(idle_limit_sec=1800, check_interval_sec=5, max_interval_sec=60):
     """
     Monitor user idle time. When idle exceeds idle_limit_sec (default 30 mins),
     activate screensaver if not already running.
@@ -280,6 +280,7 @@ def run_idle_daemon(idle_limit_sec=1800, check_interval_sec=5):
     idle_limit_ms = idle_limit_sec * 1000
 
     while True:
+        wait_sec = check_interval_sec
         try:
             if not is_screensaver_running():
                 idle_ms = get_gnome_idletime_ms()
@@ -288,7 +289,12 @@ def run_idle_daemon(idle_limit_sec=1800, check_interval_sec=5):
                 if idle_ms >= idle_limit_ms and not is_locked():
                     print(f"[Daemon] Idle reached ({idle_ms // 1000}s). Activating screensaver...")
                     launch_screensaver()
-            time.sleep(check_interval_sec)
+                else:
+                    # The limit cannot be reached sooner than this, and a locked
+                    # desk must be used (idle resets) before it can open.
+                    left_sec = (idle_limit_ms - idle_ms) / 1000
+                    wait_sec = min(max(left_sec, check_interval_sec), max_interval_sec) if left_sec > 0 else max_interval_sec
+            time.sleep(wait_sec)
         except KeyboardInterrupt:
             print("[Daemon] Stopped.")
             break

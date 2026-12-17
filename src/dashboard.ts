@@ -59,7 +59,8 @@ const thresholds: Record<ResourceName, [number, number]> = {
         const [warning, high] = thresholds[name];
         const level = resource.percent >= high ? 'high' : resource.percent >= warning ? 'warning' : 'normal';
         if (card.dataset.level !== level) card.dataset.level = level;
-        const usage = String(Math.max(0, Math.min(100, resource.percent)) / 100);
+        // Whole percents (about 1px): tiny changes do not start a repaint.
+        const usage = String(Math.round(Math.max(0, Math.min(100, resource.percent))) / 100);
         if (card.style.getPropertyValue('--usage') !== usage) card.style.setProperty('--usage', usage);
         setText(levelEl, { normal: 'NORMAL', warning: 'WATCH', high: 'HIGH' }[level]);
         setText(valueEl, `${resource.percent.toFixed(1)}%`);
@@ -81,7 +82,7 @@ const thresholds: Record<ResourceName, [number, number]> = {
       setText(statusEl, '최근 수치를 표시 중 · 연결 재시도');
     } finally {
       updating = false;
-      timer = setTimeout(updateResources, refreshRequested ? 0 : 3000);
+      timer = setTimeout(updateResources, refreshRequested ? 0 : 5000);
       refreshRequested = false;
     }
   }

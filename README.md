@@ -79,7 +79,7 @@ After moving an installed folder, run `./install.sh` again to update paths.
 - Both percentages and gauges use green for normal usage, amber for watch, and
   red for high usage; status labels accompany the colors.
 - Watch/high defaults: CPU 60/85%, RAM 75/90%, both disks 80/90%.
-- Resource readings refresh three seconds after each completed request.
+- Resource readings refresh five seconds after each completed request.
 - Memory usage excludes available memory; disk percentages match `df`.
 - A disconnected HDD shows as unavailable instead of reporting the root disk.
 - Rounded Nunito clock with larger date and weekday text, seconds, and AM/PM; fixed position.
